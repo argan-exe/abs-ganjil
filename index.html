@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scan LJK → Google Sheet</title>
+<style>
+  :root { --bg:#f4f6fa; --kartu:#fff; --teks:#1b2330; --redup:#5b6678; --garis:#d9dfe9; --aksen:#2563eb; --bahaya:#b91c1c; --ok:#15803d; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#10151d; --kartu:#18202b; --teks:#e8edf5; --redup:#9aa6b8; --garis:#2b3647; --aksen:#6ea0ff; --bahaya:#ff8a8a; --ok:#6fdc9a; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--teks); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { display:flex; align-items:center; gap:12px; padding:12px 16px; background:var(--kartu); border-bottom:1px solid var(--garis); position:sticky; top:0; z-index:5; }
+  header h1 { font-size:18px; margin:0; flex:1; }
+  main { max-width:1100px; margin:0 auto; padding:16px; }
+  button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--aksen); background:var(--aksen); color:#fff; cursor:pointer; }
+  button.sekunder { background:transparent; color:var(--aksen); }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  input[type=text], input[type=password] { width:100%; padding:8px 10px; border:1px solid var(--garis); border-radius:8px; background:var(--bg); color:var(--teks); font:inherit; }
+  input.mono { font-family:ui-monospace,Menlo,Consolas,monospace; letter-spacing:1px; }
+  label { display:block; font-size:13px; color:var(--redup); margin:8px 0; }
+  label > input { margin-top:3px; }
+  .panel, .kartu { background:var(--kartu); border:1px solid var(--garis); border-radius:12px; padding:14px; margin-bottom:14px; }
+  .panel[hidden] { display:none; }
+  .info { margin:8px 0 0; font-size:13px; min-height:1em; }
+  .info.ok { color:var(--ok); } .info.bad { color:var(--bahaya); }
+  .baris { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  #zona { border:2px dashed var(--garis); border-radius:12px; padding:28px 16px; text-align:center; color:var(--redup); cursor:pointer; background:var(--kartu); margin-bottom:10px; }
+  #zona.aktif, #zona:focus-visible { border-color:var(--aksen); color:var(--aksen); outline:none; }
+  .bar { display:flex; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+  #status { color:var(--redup); font-size:14px; }
+  .kartu { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:16px; }
+  .kartu > h3, .kartu > p, .kartu > .aksi { grid-column:1 / -1; }
+  .kartu h3 { margin:0 0 4px; font-size:15px; word-break:break-all; }
+  .pratinjau { width:100%; height:auto; border:1px solid var(--garis); border-radius:8px; background:#fff; }
+  .muted { color:var(--redup); margin:0; } .galat { color:var(--bahaya); margin:0; }
+  .chips { display:flex; flex-wrap:wrap; gap:4px; margin:8px 0; }
+  .chip { font:12px ui-monospace,Menlo,Consolas,monospace; padding:2px 6px; border-radius:6px; background:var(--bg); border:1px solid var(--garis); }
+  .chip.ganda { background:#fbbf24; color:#1b2330; border-color:#d97706; }
+  .peringatan { background:#fef3c7; color:#78350f; border:1px solid #f59e0b; border-radius:8px; padding:8px 10px; font-size:13px; margin:8px 0; }
+  .aksi { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+  @media (max-width:760px) { .kartu { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Scan LJK → Google Sheet</h1>
+  <span id="penghitung">0 berkas · 0 tersimpan</span>
+  <button id="btnPengaturan" class="sekunder" type="button">Pengaturan</button>
+</header>
+
+<main>
+  <section id="panelPengaturan" class="panel" hidden>
+    <label>Web App URL (berakhiran /exec)
+      <input id="inUrl" type="text" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+    </label>
+    <label>Token
+      <input id="inToken" type="password" autocomplete="off">
+    </label>
+    <div class="baris">
+      <button id="btnSimpanPengaturan" type="button">Simpan pengaturan</button>
+      <button id="btnTes" class="sekunder" type="button">Tes koneksi</button>
+    </div>
+    <p id="infoPengaturan" class="info"></p>
+  </section>
+
+  <div id="zona" tabindex="0" role="button" aria-label="Unggah LJK">
+    Seret &amp; lepas gambar LJK (JPG/PNG) ke sini, atau klik untuk memilih beberapa berkas.
+  </div>
+  <input id="inFile" type="file" accept="image/jpeg,image/png" multiple hidden>
+
+  <div class="bar">
+    <button id="btnSimpanSemua" type="button" disabled>Simpan semua yang sudah dicek</button>
+    <span id="status" aria-live="polite"></span>
+  </div>
+
+  <div id="daftar"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@techstark/opencv-js@5.0.0-release.1/dist/opencv.js" async></script>
+<script src="ljk-core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
